@@ -226,7 +226,7 @@
       applyRemoteState(remote);
       state.sync = "sheet";
       if (!options || options.render !== false) {
-        if (state.view !== "vote-matches" && state.view !== "admin") render();
+        if (state.view !== "vote-matches" && state.view !== "vote-name" && state.view !== "admin") render();
         else updateSyncStatus();
       } else {
         updateSyncStatus();
@@ -289,11 +289,12 @@
 
     app.innerHTML = `
       <section class="card hero">
-        <p class="muted">25 de diciembre · cancha lista</p>
-        <h1>${escapeHtml(CONFIG.welcomeTitle)}</h1>
-        <ul class="welcome-lines">
-          ${CONFIG.welcomeLines.map((line) => `<li>${escapeHtml(line)}</li>`).join("")}
-        </ul>
+        <p class="muted">26 de diciembre · Conectadas a la cancha</p>
+        <div class="hero-copy">
+          <h1>${escapeHtml(CONFIG.welcomeTitle)}</h1>
+          <p class="hero-note">${escapeHtml(CONFIG.welcomeNote)}</p>
+        </div>
+        <p class="prize">${escapeHtml(CONFIG.welcomePrize)}</p>
         <div class="stats">
           <div class="stat"><strong>${data.votes.length}</strong><span>votos guardados</span></div>
           <div class="stat"><strong>${finished}/12</strong><span>partidos jugados</span></div>
@@ -358,14 +359,37 @@
     `;
   }
 
+  function playerNames() {
+    const names = [];
+    (CONFIG.schedule || []).forEach((round) => {
+      round.matches.forEach((match) => {
+        [match.teamA, match.teamB].forEach((team) => {
+          String(team)
+            .split("/")
+            .map((part) => part.trim())
+            .forEach((name) => {
+              if (name && !names.includes(name)) names.push(name);
+            });
+        });
+      });
+    });
+    return names.sort((a, b) => a.localeCompare(b, "es"));
+  }
+
   function renderVoteName() {
+    const names = playerNames();
     app.innerHTML = `
       <section class="card">
         <h2>¿Quién está votando?</h2>
-        <p class="lead">Pon tu nombre y elige a la pareja que crees que gana cada partido.</p>
+        <p class="lead">Elige tu nombre y después marca todos los partidos.</p>
         <label class="field">
           <span>Tu nombre</span>
-          <input id="voter-name" maxlength="40" autocomplete="name" value="${escapeHtml(state.voterName)}" placeholder="Ej: Camila" />
+          <select id="voter-name">
+            <option value="">Elige tu nombre</option>
+            ${names
+              .map((name) => `<option value="${escapeHtml(name)}" ${state.voterName === name ? "selected" : ""}>${escapeHtml(name)}</option>`)
+              .join("")}
+          </select>
         </label>
         ${state.error ? `<p class="error">${escapeHtml(state.error)}</p>` : ""}
         <div class="actions">
@@ -377,17 +401,17 @@
 
     const input = document.getElementById("voter-name");
     input.focus();
-    document.getElementById("start-vote").addEventListener("click", startVote);
-    input.addEventListener("keydown", (event) => {
-      if (event.key === "Enter") startVote();
+    input.addEventListener("change", () => {
+      state.voterName = input.value;
     });
+    document.getElementById("start-vote").addEventListener("click", startVote);
   }
 
   function startVote() {
     const input = document.getElementById("voter-name");
     const name = (input.value || "").trim();
-    if (name.length < 2) {
-      flash("Escribe tu nombre para guardar el voto.", true);
+    if (!playerNames().includes(name)) {
+      flash("Elige tu nombre de la lista.", true);
       render();
       return;
     }
@@ -481,8 +505,16 @@
     const matches = openMatches();
     const missing = matches.filter((match) => !state.draft[match.id]);
     if (missing.length) {
+      const blocks = [];
+      missing.forEach((match) => {
+        const time = blockTime(match.block);
+        if (!blocks.includes(time)) blocks.push(time);
+      });
       state.block = missing[0].block;
-      flash("Te faltan " + missing.length + " partidos por votar. Revisa el horario de las " + blockTime(state.block) + ".", true);
+      const label = blocks.length === 1
+        ? "bloque de las " + blocks[0]
+        : "bloques de las " + blocks.slice(0, -1).join(", ") + " y " + blocks[blocks.length - 1];
+      flash("Oye, te faltan los " + (blocks.length === 1 ? "del " : "de los ") + label + ".", true);
       render();
       return;
     }

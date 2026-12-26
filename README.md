@@ -31,7 +31,7 @@ En el Sheet vas a ver 4 pestañas:
 ## Cómo usarla en la cancha
 
 1. En **Partidos**, cada una ve el cuadro completo, separado por horario: 12:00, 12:30, 13:00 y 13:30.
-2. Cada jugadora entra a **Votar**, pone su nombre y elige ganadoras. El voto se guarda cuando están los 4 bloques.
+2. Cada jugadora entra a **Votar**, elige su nombre de la lista y marca todos los partidos. Si falta alguno, la página avisa el bloque.
 3. Cuando termine un partido, entren a **Resultados**, usen la clave y marquen la pareja ganadora.
 4. En **Ranking**, y también en la pestaña `Ranking` del Sheet, se ve quién acertó más.
 

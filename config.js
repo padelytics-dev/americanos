@@ -3,13 +3,9 @@ window.AMERICANO_CONFIG = {
   adminPin: "navidad",
   // Pega aquí la URL de la aplicación web de Apps Script, la que termina en /exec
   sheetApiUrl: "https://script.google.com/macros/s/AKfycbxbsQYMydX657D7zekkSwHZjdCzBUYjF4yKrD8VWzBwJw5_nl41PHe_nD62CIZbGHjV-g/exec",
-  welcomeTitle: "Hola, bienvenidas al Americano de Navidad",
-  welcomeLines: [
-    "Ojalá la hayan pasado muy bien con su familia.",
-    "Hoy vamos a disfrutar un montón en la cancha.",
-    "Antes de cada partido, voten por quién creen que va a ganar.",
-    "La que más aciertos tenga, se lleva el premio de las predicciones.",
-  ],
+  welcomeTitle: "Americano de Navidad",
+  welcomeNote: "Ojalá la hayan pasado bien con sus familias. Hoy vamos a disfrutar un montón en la cancha y, antes de cada partido, voten por quién creen que va a ganar.",
+  welcomePrize: "Competencia por el premio de las predicciones.",
   blocks: 4,
   matchesPerBlock: 3,
   schedule: [

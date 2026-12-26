@@ -129,12 +129,11 @@ function guardarVoto(body) {
   }
   if (row === -1) row = Math.max(sheet.getLastRow() + 1, 2);
 
-  const current = row <= values.length ? values[row - 1] : [];
   const next = [name, new Date()];
-  MATCH_IDS.forEach(function (id, index) {
+  MATCH_IDS.forEach(function (id) {
     const incoming = body.predictions && body.predictions[id];
-    const previous = current[index + 2];
-    next.push(incoming === "A" || incoming === "B" ? incoming : previous || "");
+    if (incoming !== "A" && incoming !== "B") throw new Error("voto incompleto");
+    next.push(incoming);
   });
   sheet.getRange(row, 1, 1, next.length).setValues([next]);
 }
