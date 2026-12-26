@@ -2,7 +2,7 @@ window.AMERICANO_CONFIG = {
   eventName: "Americano de Navidad",
   adminPin: "navidad",
   // Pega aquí la URL de la aplicación web de Apps Script, la que termina en /exec
-  sheetApiUrl: "",
+  sheetApiUrl: "https://script.google.com/macros/s/AKfycbxbsQYMydX657D7zekkSwHZjdCzBUYjF4yKrD8VWzBwJw5_nl41PHe_nD62CIZbGHjV-g/exec",
   welcomeTitle: "Hola, bienvenidas al Americano de Navidad",
   welcomeLines: [
     "Ojalá la hayan pasado muy bien con su familia.",
