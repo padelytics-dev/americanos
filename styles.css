@@ -29,8 +29,89 @@ body {
   font-family: "Avenir Next", "Segoe UI", sans-serif;
   color: var(--ink);
   background:
+    radial-gradient(circle at 20% 0%, rgba(196, 48, 43, 0.28), transparent 28%),
+    radial-gradient(circle at 80% 8%, rgba(215, 164, 65, 0.28), transparent 26%),
     radial-gradient(circle at top, rgba(215, 164, 65, 0.18), transparent 32%),
-    linear-gradient(180deg, var(--court) 0%, var(--court-deep) 100%);
+    linear-gradient(180deg, #145445 0%, var(--court) 42%, var(--court-deep) 100%);
+  overflow-x: hidden;
+}
+
+.snowfall,
+.corner-snow {
+  pointer-events: none;
+}
+
+.snowfall {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  background-image:
+    radial-gradient(2px 2px at 12% 18%, rgba(255, 255, 255, 0.9), transparent 60%),
+    radial-gradient(3px 3px at 28% 62%, rgba(255, 255, 255, 0.75), transparent 60%),
+    radial-gradient(2px 2px at 46% 34%, rgba(255, 255, 255, 0.85), transparent 60%),
+    radial-gradient(2px 2px at 68% 12%, rgba(255, 255, 255, 0.8), transparent 60%),
+    radial-gradient(3px 3px at 82% 48%, rgba(255, 255, 255, 0.7), transparent 60%),
+    radial-gradient(2px 2px at 91% 78%, rgba(255, 255, 255, 0.85), transparent 60%),
+    radial-gradient(2px 2px at 8% 84%, rgba(255, 255, 255, 0.7), transparent 60%);
+  background-size: 180px 220px;
+  animation: snow-fall 9s linear infinite;
+}
+
+.corner-snow {
+  position: fixed;
+  z-index: 0;
+  width: 140px;
+  height: 140px;
+  opacity: 0.85;
+}
+
+.corner-snow-left {
+  top: 72px;
+  left: 8px;
+}
+
+.corner-snow-right {
+  right: 8px;
+  bottom: 18px;
+}
+
+.lights {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: 0 auto 8px;
+}
+
+.festive {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 14px;
+  color: #f7f1e4;
+}
+
+.festive img {
+  width: 72px;
+  height: auto;
+}
+
+.festive p {
+  margin: 0;
+  font-family: Palatino, "Palatino Linotype", Georgia, serif;
+  font-size: 1.15rem;
+  letter-spacing: 0.02em;
+}
+
+@keyframes snow-fall {
+  from { background-position: 0 0; }
+  to { background-position: 40px 220px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .snowfall {
+    animation: none;
+  }
 }
 
 button,
@@ -39,9 +120,11 @@ input {
 }
 
 .page {
+  position: relative;
+  z-index: 1;
   width: min(760px, calc(100% - 24px));
   margin: 0 auto;
-  padding: 18px 0 32px;
+  padding: 10px 0 32px;
 }
 
 .topbar,
@@ -50,6 +133,12 @@ input {
   background: var(--paper);
   border: 1px solid rgba(255, 255, 255, 0.4);
   box-shadow: var(--shadow);
+}
+
+.topbar,
+.card {
+  border-top: 4px solid #c44536;
+  background-image: linear-gradient(180deg, rgba(244, 211, 138, 0.28), transparent 42px);
 }
 
 .topbar {
@@ -439,6 +528,17 @@ input {
 }
 
 @media (max-width: 640px) {
+  .corner-snow {
+    width: 88px;
+    height: 88px;
+    opacity: 0.55;
+  }
+
+  .festive p {
+    font-size: 1rem;
+    text-align: center;
+  }
+
   .topbar {
     flex-direction: column;
     align-items: stretch;

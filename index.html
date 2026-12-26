@@ -7,10 +7,16 @@
     <meta name="description" content="Americano de Navidad: voten quién gana cada partido y vean quién acertó más." />
     <title>Americano de Navidad</title>
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230f3d32'/%3E%3Ccircle cx='32' cy='34' r='14' fill='%23f4d38a'/%3E%3Cpath d='M32 8l4 10h-8z' fill='%23c44536'/%3E%3C/svg%3E" />
-    <link rel="stylesheet" href="./styles.css?v=20261226" />
+    <link rel="stylesheet" href="./styles.css?v=20261226b" />
   </head>
   <body>
+    <div class="snowfall" aria-hidden="true"></div>
+    <img class="corner-snow corner-snow-left" src="./assets/nieve.gif" alt="" />
+    <img class="corner-snow corner-snow-right" src="./assets/nieve.gif" alt="" />
+
     <div class="page">
+      <img class="lights" src="./assets/luces.gif" alt="" />
+
       <header class="topbar">
         <button class="brand" type="button" data-go="home">
           <span class="brand-mark" aria-hidden="true">🎄</span>
@@ -27,14 +33,20 @@
         </nav>
       </header>
 
+      <div class="festive" aria-hidden="true">
+        <img src="./assets/arbol.gif" alt="" />
+        <p>Feliz Navidad en la cancha</p>
+        <img src="./assets/regalos.gif" alt="" />
+      </div>
+
       <main id="app" class="app" aria-live="polite"></main>
 
-      <footer class="footer">
-        <p id="sync-status">Cargando votos…</p>
+      <footer class="footer" hidden>
+        <p id="sync-status"></p>
       </footer>
     </div>
 
-    <script src="./config.js?v=20261226"></script>
-    <script src="./app.js?v=20261226"></script>
+    <script src="./config.js?v=20261226b"></script>
+    <script src="./app.js?v=20261226b"></script>
   </body>
 </html>
