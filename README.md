@@ -30,11 +30,10 @@ En el Sheet vas a ver 4 pestañas:
 
 ## Cómo usarla en la cancha
 
-1. En **Organizar**, entren con la clave.
-2. Carguen los nombres de las parejas de cada partido.
-3. Cada jugadora entra a **Votar**, pone su nombre y elige ganadoras.
-4. Cuando termine un partido, marquen la pareja ganadora.
-5. En **Ranking**, y también en la pestaña `Ranking` del Sheet, se ve quién acertó más.
+1. En **Partidos**, cada una ve el cuadro completo, separado por horario: 12:00, 12:30, 13:00 y 13:30.
+2. Cada jugadora entra a **Votar**, pone su nombre y elige ganadoras. El voto se guarda cuando están los 4 bloques.
+3. Cuando termine un partido, entren a **Resultados**, usen la clave y marquen la pareja ganadora.
+4. En **Ranking**, y también en la pestaña `Ranking` del Sheet, se ve quién acertó más.
 
 ## Publicar en GitHub Pages
 
