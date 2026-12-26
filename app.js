@@ -14,6 +14,7 @@
     error: "",
     saving: false,
     sync: "local",
+    block: 1,
   };
 
   function uid(block, court) {
@@ -43,6 +44,38 @@
   function blockTitle(blockNumber) {
     const round = (CONFIG.schedule || [])[blockNumber - 1];
     return round && round.time ? "Bloque " + blockNumber + " · " + round.time : "Bloque " + blockNumber;
+  }
+
+  function blockTime(blockNumber) {
+    const round = (CONFIG.schedule || [])[blockNumber - 1];
+    return round && round.time ? round.time : "Bloque " + blockNumber;
+  }
+
+  function matchesInBlock(blockNumber) {
+    return data.matches.filter((match) => match.block === blockNumber);
+  }
+
+  function renderBlockToggle() {
+    return `
+      <div class="block-toggle" role="tablist" aria-label="Horarios">
+        ${(CONFIG.schedule || [])
+          .map((round, index) => {
+            const block = index + 1;
+            return `<button type="button" data-block="${block}" class="${state.block === block ? "is-active" : ""}">${escapeHtml(round.time)}</button>`;
+          })
+          .join("")}
+      </div>
+    `;
+  }
+
+  function bindBlockToggle() {
+    app.querySelectorAll("[data-block]").forEach((button) => {
+      button.addEventListener("click", () => {
+        state.block = Number(button.getAttribute("data-block"));
+        state.error = "";
+        render();
+      });
+    });
   }
 
   function emptyData() {
@@ -274,9 +307,59 @@
         <p class="notice">${escapeHtml(leaderText)}</p>
         <div class="actions">
           <button class="primary" type="button" data-go="vote">Quiero votar</button>
+          <button class="ghost" type="button" data-go="schedule">Ver partidos</button>
           <button class="ghost" type="button" data-go="ranking">Ver ranking</button>
         </div>
       </section>
+      ${renderScheduleCard("schedule-card")}
+    `;
+    bindBlockToggle();
+  }
+
+  function renderScheduleCard(extraClass) {
+    const matches = matchesInBlock(state.block);
+    return `
+      <section class="card${extraClass ? " " + extraClass : ""}">
+        <h2>Cuadro de partidos</h2>
+        <p class="lead">Elige el horario para ver quién juega en cada cancha.</p>
+        ${renderBlockToggle()}
+        <section class="block">
+          <div class="block-head">
+            <h3>${blockTitle(state.block)}</h3>
+            <span class="muted">3 partidos</span>
+          </div>
+          ${matches.map(renderPublicMatch).join("")}
+        </section>
+      </section>
+    `;
+  }
+
+  function renderSchedule() {
+    app.innerHTML = renderScheduleCard();
+    bindBlockToggle();
+  }
+
+  function renderPublicMatch(match) {
+    const winner = match.winner ? teamLabel(match, match.winner) : "";
+    return `
+      <article class="match">
+        <div class="match-meta">
+          <span>Cancha ${match.court}</span>
+          <span>${match.winner ? "Terminado" : "Por jugar"}</span>
+        </div>
+        <div class="teams">
+          <div class="team ${match.winner === "A" ? "is-winner" : ""}">
+            <strong>${escapeHtml(match.teamA)}</strong>
+            <span>Pareja A</span>
+          </div>
+          <div class="vs">vs</div>
+          <div class="team ${match.winner === "B" ? "is-winner" : ""}">
+            <strong>${escapeHtml(match.teamB)}</strong>
+            <span>Pareja B</span>
+          </div>
+        </div>
+        ${winner ? `<p class="hint">Ganadora: ${escapeHtml(winner)}</p>` : ""}
+      </article>
     `;
   }
 
@@ -321,17 +404,25 @@
     state.voterName = name;
     const existing = findVote(name);
     state.draft = existing ? { ...existing.predictions } : {};
+    state.block = 1;
     setView("vote-matches");
   }
 
   function renderVoteMatches() {
-    const matches = openMatches();
-    const grouped = groupByBlock(matches);
+    const matches = matchesInBlock(state.block);
+    const pending = openMatches().filter((match) => !state.draft[match.id]).length;
     app.innerHTML = `
       <section class="card">
         <h2>Hola, ${escapeHtml(state.voterName)}</h2>
-        <p class="lead">Toca la pareja que crees que va a ganar. Cuando termines, guarda tu voto.</p>
-        ${grouped.map(renderVoteBlock).join("")}
+        <p class="lead">Elige el horario y toca la pareja que crees que va a ganar. Cuando termines los 4 bloques, guarda tu voto.</p>
+        ${renderBlockToggle()}
+        <section class="block">
+          <div class="block-head">
+            <h3>${blockTitle(state.block)}</h3>
+            <span class="muted">${pending ? pending + " por votar" : "Listo para guardar"}</span>
+          </div>
+          ${matches.map(renderVoteMatch).join("")}
+        </section>
         ${state.error ? `<p class="error">${escapeHtml(state.error)}</p>` : ""}
         <div class="actions">
           <button class="primary" type="button" id="save-vote" ${state.saving ? "disabled" : ""}>
@@ -341,6 +432,7 @@
         </div>
       </section>
     `;
+    bindBlockToggle();
 
     app.querySelectorAll("[data-pick]").forEach((button) => {
       button.addEventListener("click", () => {
@@ -367,6 +459,8 @@
 
   function renderVoteMatch(match) {
     const picked = state.draft[match.id];
+    const closed = Boolean(match.winner) || !match.votingOpen;
+    if (closed) return renderPublicMatch(match);
     return `
       <article class="match">
         <div class="match-meta">
@@ -392,7 +486,8 @@
     const matches = openMatches();
     const missing = matches.filter((match) => !state.draft[match.id]);
     if (missing.length) {
-      flash("Te faltan " + missing.length + " partidos por votar.", true);
+      state.block = missing[0].block;
+      flash("Te faltan " + missing.length + " partidos por votar. Revisa el horario de las " + blockTime(state.block) + ".", true);
       render();
       return;
     }
@@ -475,10 +570,12 @@
         }
         <section class="block">
           <h3>Resultados</h3>
-          ${groupByBlock(data.matches).map(renderResultBlock).join("")}
+          ${renderBlockToggle()}
+          ${renderResultBlock({ block: state.block, matches: matchesInBlock(state.block) })}
         </section>
       </section>
     `;
+    bindBlockToggle();
   }
 
   function renderResultBlock(block) {
@@ -533,8 +630,8 @@
     if (!state.adminUnlocked) {
       app.innerHTML = `
         <section class="card">
-          <h2>Panel para organizar</h2>
-          <p class="lead">Aquí se cargan las parejas, se cierran las votaciones y se anotan las ganadoras.</p>
+          <h2>Cargar resultados</h2>
+          <p class="lead">Entra con la clave para marcar quién ganó cada partido.</p>
           ${setupHelp()}
           <label class="field">
             <span>Clave</span>
@@ -555,11 +652,12 @@
 
     app.innerHTML = `
       <section class="card">
-        <h2>Organizar el americano</h2>
-        <p class="lead">Cambia los nombres de las parejas cuando las armes. Después de cada partido, marca quién ganó.</p>
+        <h2>Cargar resultados</h2>
+        <p class="lead">Elige el horario y marca la pareja que ganó cada partido.</p>
+        ${renderBlockToggle()}
         ${state.message ? `<p class="ok">${escapeHtml(state.message)}</p>` : ""}
         ${state.error ? `<p class="error">${escapeHtml(state.error)}</p>` : ""}
-        ${groupByBlock(data.matches).map(renderAdminBlock).join("")}
+        ${renderAdminBlock({ block: state.block, matches: matchesInBlock(state.block) })}
         <section class="block">
           <h3>Votos guardados</h3>
           ${
@@ -592,6 +690,7 @@
     });
     document.getElementById("export-data").addEventListener("click", exportData);
     document.getElementById("reset-data").addEventListener("click", resetData);
+    bindBlockToggle();
   }
 
   function renderAdminBlock(block) {
@@ -758,6 +857,7 @@
   function render() {
     renderNav();
     if (state.view === "home") renderHome();
+    else if (state.view === "schedule") renderSchedule();
     else if (state.view === "vote" || state.view === "vote-name") renderVoteName();
     else if (state.view === "vote-matches") renderVoteMatches();
     else if (state.view === "vote-done") renderVoteDone();
@@ -794,6 +894,6 @@
   refreshFromSheet();
   setInterval(() => {
     if (document.hidden) return;
-    refreshFromSheet({ render: state.view === "home" || state.view === "ranking" || state.view === "vote-done" });
+    refreshFromSheet({ render: state.view === "home" || state.view === "schedule" || state.view === "ranking" || state.view === "vote-done" });
   }, 8000);
 })();
