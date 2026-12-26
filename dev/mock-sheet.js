@@ -10,17 +10,31 @@ const MATCH_IDS = [
   "b4-m1", "b4-m2", "b4-m3",
 ];
 
+const DEFAULT_PAIRS = [
+  ["Vale / Javi", "Cata / Nata"],
+  ["Dani N / Fichi", "Fi / Pasqui"],
+  ["Brenda / Maca", "Eli / Chofa"],
+  ["Vale / Fichi", "Brenda / Pasqui"],
+  ["Dani N / Maca", "Cata / Chofa"],
+  ["Fi / Javi", "Eli / Nata"],
+  ["Vale / Nata", "Dani N / Pasqui"],
+  ["Cata / Maca", "Fi / Fichi"],
+  ["Brenda / Chofa", "Eli / Javi"],
+  ["Vale / Maca", "Brenda / Javi"],
+  ["Dani N / Chofa", "Fi / Nata"],
+  ["Cata / Fichi", "Eli / Pasqui"],
+];
+
 function defaultState() {
   return {
     pin: "navidad",
     matches: MATCH_IDS.map((id, index) => {
-      const n = index + 1;
       return {
         id,
         block: Math.floor(index / 3) + 1,
         court: (index % 3) + 1,
-        teamA: "Pareja " + (n * 2 - 1),
-        teamB: "Pareja " + n * 2,
+        teamA: DEFAULT_PAIRS[index][0],
+        teamB: DEFAULT_PAIRS[index][1],
         winner: null,
         votingOpen: true,
       };

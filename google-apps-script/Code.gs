@@ -12,6 +12,21 @@ const MATCH_IDS = [
   "b4-m1", "b4-m2", "b4-m3",
 ];
 
+const DEFAULT_PAIRS = [
+  ["Vale / Javi", "Cata / Nata"],
+  ["Dani N / Fichi", "Fi / Pasqui"],
+  ["Brenda / Maca", "Eli / Chofa"],
+  ["Vale / Fichi", "Brenda / Pasqui"],
+  ["Dani N / Maca", "Cata / Chofa"],
+  ["Fi / Javi", "Eli / Nata"],
+  ["Vale / Nata", "Dani N / Pasqui"],
+  ["Cata / Maca", "Fi / Fichi"],
+  ["Brenda / Chofa", "Eli / Javi"],
+  ["Vale / Maca", "Brenda / Javi"],
+  ["Dani N / Chofa", "Fi / Nata"],
+  ["Cata / Fichi", "Eli / Pasqui"],
+];
+
 function doGet(e) {
   try {
     inicializarSiHaceFalta();
@@ -83,8 +98,7 @@ function inicializar() {
   MATCH_IDS.forEach(function (id, index) {
     const bloque = Math.floor(index / 3) + 1;
     const cancha = (index % 3) + 1;
-    const n = index + 1;
-    partidosRows.push([id, bloque, cancha, "Pareja " + (n * 2 - 1), "Pareja " + n * 2, "", "abierta"]);
+    partidosRows.push([id, bloque, cancha, DEFAULT_PAIRS[index][0], DEFAULT_PAIRS[index][1], "", "abierta"]);
   });
   partidos.getRange(1, 1, partidosRows.length, 7).setValues(partidosRows);
 

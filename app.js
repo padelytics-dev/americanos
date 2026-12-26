@@ -1,6 +1,6 @@
 (function () {
   const CONFIG = window.AMERICANO_CONFIG;
-  const STORAGE_KEY = "americano-navidad-v1";
+  const STORAGE_KEY = "americano-navidad-v2";
   const app = document.getElementById("app");
   const syncStatus = document.getElementById("sync-status");
 
@@ -22,21 +22,27 @@
 
   function defaultMatches() {
     const matches = [];
-    for (let block = 1; block <= CONFIG.blocks; block += 1) {
-      for (let court = 1; court <= CONFIG.matchesPerBlock; court += 1) {
-        const n = (block - 1) * CONFIG.matchesPerBlock + court;
+    (CONFIG.schedule || []).forEach((round, index) => {
+      const block = index + 1;
+      round.matches.forEach((match) => {
         matches.push({
-          id: uid(block, court),
+          id: uid(block, match.court),
           block,
-          court,
-          teamA: "Pareja " + (n * 2 - 1),
-          teamB: "Pareja " + (n * 2),
+          court: match.court,
+          time: round.time,
+          teamA: match.teamA,
+          teamB: match.teamB,
           winner: null,
           votingOpen: true,
         });
-      }
-    }
+      });
+    });
     return matches;
+  }
+
+  function blockTitle(blockNumber) {
+    const round = (CONFIG.schedule || [])[blockNumber - 1];
+    return round && round.time ? "Bloque " + blockNumber + " · " + round.time : "Bloque " + blockNumber;
   }
 
   function emptyData() {
@@ -351,7 +357,7 @@
     return `
       <section class="block">
         <div class="block-head">
-          <h3>Bloque ${block.block}</h3>
+          <h3>${blockTitle(block.block)}</h3>
           <span class="muted">${block.matches.length} partidos</span>
         </div>
         ${block.matches.map(renderVoteMatch).join("")}
@@ -479,7 +485,7 @@
     return `
       <div class="block">
         <div class="block-head">
-          <h3>Bloque ${block.block}</h3>
+          <h3>${blockTitle(block.block)}</h3>
         </div>
         ${block.matches
           .map((match) => {
@@ -592,7 +598,7 @@
     return `
       <section class="block">
         <div class="block-head">
-          <h3>Bloque ${block.block}</h3>
+          <h3>${blockTitle(block.block)}</h3>
         </div>
         ${block.matches.map(renderAdminMatch).join("")}
       </section>
