@@ -43,3 +43,5 @@ Este repositorio es de una cuenta personal. En el plan gratis, GitHub Pages solo
 2. En **Settings → Pages**, elijan **Deploy from a branch**.
 3. Usen la rama `main` y la carpeta `/ (root)`.
 4. La página queda en `https://padelytics-dev.github.io/americanos/`.
+
+Si después de un cambio la página se ve igual que antes, recarguen con Cmd+Shift+R o cierren la pestaña y vuelvan a abrirla. El navegador puede guardar los archivos anteriores unos minutos.
