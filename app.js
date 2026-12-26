@@ -257,19 +257,14 @@
 
   function updateSyncStatus() {
     if (!syncStatus) return;
-    if (state.saving) {
-      syncStatus.textContent = "Guardando en el Google Sheet…";
-      return;
-    }
-    if (!usingSheet()) {
-      syncStatus.textContent = "Los votos están en este aparato. Conecta el Google Sheet para que cada una vote desde su celular.";
-      return;
-    }
+    const footer = syncStatus.closest(".footer");
     if (state.sync === "error") {
-      syncStatus.textContent = "No pude leer el Google Sheet. Revisa la URL en config.js y que la aplicación web esté publicada para cualquier persona.";
+      syncStatus.textContent = "No se pudieron cargar los votos. Recarga la página.";
+      if (footer) footer.hidden = false;
       return;
     }
-    syncStatus.textContent = "Los votos se guardan en el Google Sheet. Cada una puede votar desde su celular.";
+    syncStatus.textContent = "";
+    if (footer) footer.hidden = true;
   }
 
   function renderNav() {
